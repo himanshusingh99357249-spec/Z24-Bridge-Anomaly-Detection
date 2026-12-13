@@ -1,8 +1,8 @@
-Unsupervised Vibration-Based Anomaly Detection for the Z-24 Bridge
+# Unsupervised Vibration-Based Anomaly Detection for the Z-24 Bridge
 
 A comparative study of unsupervised machine learning and deep learning methods for vibration-based anomaly detection, with an investigation of measurement-setup-related spectral effects.
 
-Project Overview
+## Project Overview
 
 This project explores anomaly detection in vibration measurements from the Z-24 Bridge benchmark dataset.
 
@@ -22,7 +22,7 @@ The study focuses on:
 
 Important: An anomaly score indicates unusual measurement behaviour. It does not independently establish structural damage.
 
-Dataset
+## Dataset
 
 The project uses the processed Z-24 dataset.
 
@@ -41,7 +41,7 @@ The processed dataset files are "inputs.npy" and "labels.npy".
 
 The original data files are not included in this repository because of their size. Download them from the dataset source and place them in the project's "data/" directory before reproducing the notebook workflow. The notebooks may require their data-path configuration to point to that directory.
 
-Methodology
+## Methodology
 
 1. Signal Processing and Feature Engineering
 
@@ -75,10 +75,11 @@ Labels 0 and 7 are used as working healthy-reference labels for the experiments.
 
 For each reference label, the samples are divided into:
 
-Subset| Samples per label
-Training (first 30)| 30
-Calibration (next 30)| 30
-Testing (last 30)| 30
+| Subset | Samples per label |
+|---|---:|
+| Training (first 30) | 30 |
+| Calibration (next 30) | 30 |
+| Testing (last 30) | 30 |
 
 This gives 60 training, 60 calibration and 60 test samples in total.
 
@@ -86,10 +87,11 @@ The split follows the available sample ordering. Consequently, temporal or block
 
 4. Anomaly Detection Models
 
-Model| Approach
-PCA| Reconstruction-based anomaly scoring
-Isolation Forest| Tree-based isolation of unusual observations
-Autoencoder| Neural-network-based reconstruction error
+| Model | Approach |
+|---|---|
+| PCA | Reconstruction-based anomaly scoring |
+| Isolation Forest | Tree-based isolation of unusual observations |
+| Autoencoder | Neural-network-based reconstruction error |
 
 The Autoencoder architecture is:
 
@@ -108,13 +110,13 @@ The models are evaluated using:
 
 Experimental Results
 
-Model Comparison
+### Model Comparison
 
-Model| Calibration FPR| Reference Test FPR| Label 4 Block Detection
-PCA (Log)| 5.00%| 21.67%| 10/10
-Isolation Forest (Log)| 5.00%| 1.67%| 0/10
-Autoencoder (Log)| 5.00%| 13.33%| 8/10
-
+| Model | Calibration FPR | Reference Test FPR | Label 4 Block Detection |
+|---|---:|---:|---:|
+| PCA (Log) | 5.00% | 21.67% | 10/10 |
+| Isolation Forest (Log) | 5.00% | 1.67% | 0/10 |
+| Autoencoder (Log) | 5.00% | 13.33% | 8/10 |
 Key Observations
 
 - PCA detected all 10 samples in the selected Label 4 block, but also produced the highest reference-test false-positive rate.
@@ -174,9 +176,9 @@ python -m streamlit run Z24_final_Artifacts/app.py
 
 Open the local URL displayed in the terminal.
 
-Repository Structure
-
-Z24-Bridge-Anamoly-Detection/
+### Repository Structure
+'''
+Z24-Bridge-Anomaly-Detection/
 │
 ├── README.md
 ├── requirements.txt
@@ -203,10 +205,10 @@ Z24-Bridge-Anamoly-Detection/
     ├── Healthy_Reference_Labelwise.csv
     ├── Dataset_Audit/
     └── Feature_Engineering/
-
+'''
 Note: The raw dataset files are intentionally excluded from the repository because of their size. They must be downloaded separately.
 
-Limitations
+### Limitations
 
 - The sampling frequency of 100 Hz is a working assumption requiring verification against original metadata.
 - Scenario and measurement-setup indexing have not been independently verified.
@@ -217,7 +219,7 @@ Limitations
 - Anomaly detection does not establish physical damage without independent validation.
 - Results depend on the selected features, reference data, preprocessing and threshold-calibration strategy.
 
-Future Work
+### Future Work
 
 - Verify sampling frequency and scenario/setup metadata against the original dataset documentation.
 - Investigate environmental compensation using aligned environmental measurements, if available.
