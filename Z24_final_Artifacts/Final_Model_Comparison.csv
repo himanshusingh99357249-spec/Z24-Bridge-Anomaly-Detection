@@ -1,0 +1,4 @@
+Model,Threshold,Calibration_FPR_%,Healthy_Test_FPR_%,Healthy_Test_Anomalies,Label4_Block_Detection,Label4_Total_Detected
+PCA_Log,4.413113594055176,5.0,21.666666666666668,13,10/10,11
+IF_Log,0.6463394056904961,5.0,1.6666666666666667,1,0/10,0
+Autoencoder_Log,8.363306999206543,5.0,13.333333333333334,8,8/10,8
