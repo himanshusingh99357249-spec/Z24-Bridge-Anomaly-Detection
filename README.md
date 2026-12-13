@@ -95,7 +95,7 @@ The split follows the available sample ordering. Consequently, temporal or block
 
 The Autoencoder architecture is:
 
-216 → 32 → 8 → 32 → 216
+`216 → 32 → 8 → 32 → 216`
 
 ### 5. Threshold Calibration
 
@@ -155,10 +155,10 @@ The dashboard visualizes saved results; it is not a live structural-health-monit
 ## Run Locally
 
 1. Clone or download the repository
-
+```bash
 git clone https://github.com/himanshusingh99357249-spec/Z24-Bridge-Anomaly-Detection.git
 cd Z24-Bridge-Anomaly-Detection
-
+```
 2. Download the dataset
 
 Download "inputs.npy" and "labels.npy" from the "Hugging Face dataset" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed) and place them in the project's "data/" directory.
