@@ -26,7 +26,7 @@ Important: An anomaly score indicates unusual measurement behaviour. It does not
 
 The project uses the processed Z-24 dataset.
 
-Dataset source: "Z-24 Processed Dataset – Hugging Face" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
+Dataset source: [Z-24 Processed Dataset – Hugging Face](https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
 
 | Property | Value |
 |---|---:|
@@ -177,7 +177,7 @@ python -m streamlit run Z24_final_Artifacts/app.py
 ```
 Open the local URL displayed in the terminal.
 
-### Repository Structure
+## Repository Structure
 ```text
 Z24-Bridge-Anomaly-Detection/
 │
@@ -209,7 +209,7 @@ Z24-Bridge-Anomaly-Detection/
 ```
 Note: The raw dataset files are intentionally excluded from the repository because of their size. They must be downloaded separately.
 
-### Limitations
+## Limitations
 
 - The sampling frequency of 100 Hz is a working assumption requiring verification against original metadata.
 - Scenario and measurement-setup indexing have not been independently verified.
@@ -220,7 +220,7 @@ Note: The raw dataset files are intentionally excluded from the repository becau
 - Anomaly detection does not establish physical damage without independent validation.
 - Results depend on the selected features, reference data, preprocessing and threshold-calibration strategy.
 
-### Future Work
+## Future Work
 
 - Verify sampling frequency and scenario/setup metadata against the original dataset documentation.
 - Investigate environmental compensation using aligned environmental measurements, if available.
