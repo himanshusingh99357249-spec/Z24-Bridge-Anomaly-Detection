@@ -162,8 +162,9 @@ Run Locally
 
 4. Open the local URL displayed in the terminal.
 
-Repository Structure
+## Repository Structure
 
+```text
 Z24-Bridge-Anamoly-Detection/
 │
 ├── README.md
@@ -191,8 +192,8 @@ Z24-Bridge-Anamoly-Detection/
     ├── Healthy_Reference_Labelwise.csv
     ├── Dataset_Audit/
     └── Feature_Engineering/
-
-Limitations
+```  
+### Limitations
 
 - The sampling frequency of 100 Hz is a working assumption requiring verification against original metadata.
 - Scenario and measurement-setup indexing have not been independently verified.
