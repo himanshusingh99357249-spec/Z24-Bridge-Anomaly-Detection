@@ -26,8 +26,7 @@ Dataset
 
 The project uses the processed Z-24 dataset.
 
-Dataset source:
-"Z-24 Processed Dataset – Hugging Face" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
+Dataset source: "Z-24 Processed Dataset – Hugging Face" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
 
 Property| Value
 Samples| 1,530
@@ -75,9 +74,10 @@ Labels 0 and 7 are used as working healthy-reference labels for the experiments.
 
 For each reference label, the samples are divided into:
 
-- First 30 samples: training
-- Next 30 samples: calibration
-- Last 30 samples: testing
+Subset| Samples per label
+Training (first 30)| 30
+Calibration (next 30)| 30
+Testing (last 30)| 30
 
 This gives 60 training, 60 calibration and 60 test samples in total.
 
@@ -140,31 +140,41 @@ A Streamlit dashboard is included to explore the saved experimental results.
 
 It contains five sections:
 
-- Overview
-- Model Comparison
-- Scenario Analysis
-- Sample Explorer
-- Validation & Limitations
+1. Overview
+2. Model Comparison
+3. Scenario Analysis
+4. Sample Explorer
+5. Validation & Limitations
 
 The dashboard visualizes saved results; it is not a live structural-health-monitoring or real-time prediction system.
 
 Run Locally
 
-1. Clone or download the repository.
+1. Clone or download the repository
 
-2. Install the dependencies:
+git clone https://github.com/himanshusingh99357249-spec/Z24-Bridge-Anomaly-Detection.git
+cd Z24-Bridge-Anomaly-Detection
 
-   pip install -r requirements.txt
+2. Download the dataset
 
-3. Launch the dashboard from the project root:
+Download "inputs.npy" and "labels.npy" from the "Hugging Face dataset" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed) and place them in the project's "data/" directory.
 
-   python -m streamlit run Z24_final_Artifacts/app.py
+Ensure the notebook data paths point to this directory.
 
-4. Open the local URL displayed in the terminal.
+3. Install dependencies
 
-## Repository Structure
+pip install -r requirements.txt
 
-```text
+4. Launch the dashboard
+
+Run from the project root:
+
+python -m streamlit run Z24_final_Artifacts/app.py
+
+Open the local URL displayed in the terminal.
+
+Repository Structure
+
 Z24-Bridge-Anamoly-Detection/
 │
 ├── README.md
@@ -192,8 +202,10 @@ Z24-Bridge-Anamoly-Detection/
     ├── Healthy_Reference_Labelwise.csv
     ├── Dataset_Audit/
     └── Feature_Engineering/
-```  
-### Limitations
+
+Note: The raw dataset files are intentionally excluded from the repository because of their size. They must be downloaded separately.
+
+Limitations
 
 - The sampling frequency of 100 Hz is a working assumption requiring verification against original metadata.
 - Scenario and measurement-setup indexing have not been independently verified.
@@ -214,8 +226,6 @@ Future Work
 
 Technologies Used
 
-Python, NumPy, Pandas, SciPy, Scikit-learn, PyTorch, Matplotlib, Seaborn, Streamlit, Jupyter Notebook.
-
----
+Python, NumPy, Pandas, SciPy, Scikit-learn, PyTorch, Matplotlib, Seaborn, Streamlit and Jupyter Notebook.
 
 Project Focus: Structural Health Monitoring (SHM), vibration signal processing, frequency-domain feature engineering, unsupervised learning, anomaly detection and model validation.
