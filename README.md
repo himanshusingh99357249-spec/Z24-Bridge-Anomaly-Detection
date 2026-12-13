@@ -43,7 +43,7 @@ The original data files are not included in this repository because of their siz
 
 ## Methodology
 
-1. Signal Processing and Feature Engineering
+### 1. Signal Processing and Feature Engineering
 
 Frequency-domain features are extracted from each accelerometer signal using Welch's Power Spectral Density (PSD) estimation.
 
@@ -62,14 +62,14 @@ Eight features are extracted per sensor:
 
 With 27 sensors, this produces 216 features per sample.
 
-2. Preprocessing
+### 2. Preprocessing
 
 - Log10 transformation is applied to the 108 spectral power features.
 - Non-power features are retained without this transformation.
 - StandardScaler is fitted using training data only.
 - The transformed features are used for model training and evaluation.
 
-3. Reference Data and Evaluation Split
+### 3. Reference Data and Evaluation Split
 
 Labels 0 and 7 are used as working healthy-reference labels for the experiments. Their physical health status is not independently established by this analysis.
 
@@ -85,7 +85,7 @@ This gives 60 training, 60 calibration and 60 test samples in total.
 
 The split follows the available sample ordering. Consequently, temporal or block-related variation may be confounded with the split; the subsets should not be treated as independent experimental replications.
 
-4. Anomaly Detection Models
+### 4. Anomaly Detection Models
 
 | Model | Approach |
 |---|---|
@@ -95,9 +95,9 @@ The split follows the available sample ordering. Consequently, temporal or block
 
 The Autoencoder architecture is:
 
-"216 → 32 → 8 → 32 → 216"
+216 → 32 → 8 → 32 → 216
 
-5. Threshold Calibration
+### 5. Threshold Calibration
 
 Anomaly thresholds are calibrated using the 95th percentile of scores from the reference calibration subset.
 
@@ -108,7 +108,7 @@ The models are evaluated using:
 - Scenario-wise anomaly counts.
 - Agreement and disagreement between models.
 
-Experimental Results
+## Experimental Results
 
 ### Model Comparison
 
@@ -117,7 +117,8 @@ Experimental Results
 | PCA (Log) | 5.00% | 21.67% | 10/10 |
 | Isolation Forest (Log) | 5.00% | 1.67% | 0/10 |
 | Autoencoder (Log) | 5.00% | 13.33% | 8/10 |
-Key Observations
+
+### Key Observations
 
 - PCA detected all 10 samples in the selected Label 4 block, but also produced the highest reference-test false-positive rate.
 - Isolation Forest had the lowest reference-test false-positive rate but did not detect the selected block.
@@ -127,7 +128,7 @@ Key Observations
 
 These metrics describe the behaviour of the experimental anomaly-detection pipeline. They are not physical damage-detection accuracy, precision, recall or validated structural-condition classifications.
 
-Measurement-Setup-Related Spectral Analysis
+## Measurement-Setup-Related Spectral Analysis
 
 A pronounced narrowband spectral concentration around 50 Hz was observed in the selected Label 4 block, across many accelerometer channels.
 
@@ -137,7 +138,7 @@ However, the available analysis does not establish its physical cause. It should
 
 The mapping between scenario labels, measurement setups and physical acquisition conditions requires independent verification.
 
-Interactive Dashboard
+## Interactive Dashboard
 
 A Streamlit dashboard is included to explore the saved experimental results.
 
@@ -151,7 +152,7 @@ It contains five sections:
 
 The dashboard visualizes saved results; it is not a live structural-health-monitoring or real-time prediction system.
 
-Run Locally
+## Run Locally
 
 1. Clone or download the repository
 
@@ -165,19 +166,19 @@ Download "inputs.npy" and "labels.npy" from the "Hugging Face dataset" (https://
 Ensure the notebook data paths point to this directory.
 
 3. Install dependencies
-
+```bash
 pip install -r requirements.txt
-
+```
 4. Launch the dashboard
 
 Run from the project root:
-
+```bash
 python -m streamlit run Z24_final_Artifacts/app.py
-
+```
 Open the local URL displayed in the terminal.
 
 ### Repository Structure
-'''
+```text
 Z24-Bridge-Anomaly-Detection/
 │
 ├── README.md
@@ -205,7 +206,7 @@ Z24-Bridge-Anomaly-Detection/
     ├── Healthy_Reference_Labelwise.csv
     ├── Dataset_Audit/
     └── Feature_Engineering/
-'''
+```
 Note: The raw dataset files are intentionally excluded from the repository because of their size. They must be downloaded separately.
 
 ### Limitations
@@ -227,7 +228,7 @@ Note: The raw dataset files are intentionally excluded from the repository becau
 - Improve threshold robustness across measurement blocks and setups.
 - Validate anomaly findings against independently confirmed structural conditions.
 
-Technologies Used
+## Technologies Used
 
 Python, NumPy, Pandas, SciPy, Scikit-learn, PyTorch, Matplotlib, Seaborn, Streamlit and Jupyter Notebook.
 
