@@ -28,13 +28,14 @@ The project uses the processed Z-24 dataset.
 
 Dataset source: "Z-24 Processed Dataset – Hugging Face" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
 
-Property| Value
-Samples| 1,530
-Accelerometer channels| 27
-Time-series length per channel| 6,000
-Scenario labels| 17
-Extracted features per sample| 216
-Input array shape| (1530, 27, 6000)
+| Property | Value |
+|---|---:|
+| Samples | 1,530 |
+| Accelerometer channels | 27 |
+| Time-series length per channel | 6,000 |
+| Scenario labels | 17 |
+| Extracted features per sample | 216 |
+| Input array shape | (1530, 27, 6000) |
 
 The processed dataset files are "inputs.npy" and "labels.npy".
 
