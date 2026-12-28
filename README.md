@@ -1,55 +1,75 @@
-# Unsupervised Vibration-Based Anomaly Detection for the Z-24 Bridge
+# Z-24 Bridge — Unsupervised Vibration-Based Anomaly Detection
 
-A comparative study of unsupervised machine learning and deep learning methods for vibration-based anomaly detection, with an investigation of measurement-setup-related spectral effects.
+**An experimental structural-health-monitoring study comparing PCA, Isolation Forest and an Autoencoder on processed Z-24 Bridge vibration measurements.**
 
-## Project Overview
+The project explores frequency-domain feature engineering, unsupervised anomaly scoring, threshold calibration and model-behaviour analysis. A Streamlit dashboard is included for inspecting the saved experimental outputs.
 
-This project explores anomaly detection in vibration measurements from the Z-24 Bridge benchmark dataset.
+> **Interpretation boundary:** An anomaly score indicates unusual measurement behaviour. It does not, by itself, establish structural damage, identify a damaged component, or validate a bridge-safety decision.
 
-Three unsupervised approaches are implemented and compared:
+## Project at a glance
 
-- Principal Component Analysis (PCA)
-- Isolation Forest (IF)
-- Feedforward Autoencoder (AE)
-
-The study focuses on:
-
-- Frequency-domain feature extraction from accelerometer signals.
-- Unsupervised anomaly scoring and threshold calibration.
-- Comparison of model detection behaviour and false-positive rates.
-- Investigation of a pronounced narrowband spectral pattern in a selected measurement block.
-- Validation of saved results and analysis limitations.
-
-Important: An anomaly score indicates unusual measurement behaviour. It does not independently establish structural damage.
-
-## Dataset
-
-The project uses the processed Z-24 dataset.
-
-Dataset source: [Z-24 Processed Dataset – Hugging Face](https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed)
-
-| Property | Value |
-|---|---:|
+| Item | Details |
+|---|---|
+| Dataset | [Processed Z-24 dataset on Hugging Face](https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed) |
+| Input array | `(1530, 27, 6000)` |
 | Samples | 1,530 |
 | Accelerometer channels | 27 |
 | Time-series length per channel | 6,000 |
 | Scenario labels | 17 |
-| Extracted features per sample | 216 |
-| Input array shape | (1530, 27, 6000) |
+| Engineered features | 216 per sample |
+| Learning setup | Unsupervised anomaly detection |
+| Dashboard | Streamlit, five sections |
 
-The processed dataset files are "inputs.npy" and "labels.npy".
+## Methods
 
-The original data files are not included in this repository because of their size. Download them from the dataset source and place them in the project's "data/" directory before reproducing the notebook workflow. The notebooks may require their data-path configuration to point to that directory.
+Three approaches are implemented and compared:
 
-## Methodology
+- **Principal Component Analysis (PCA):** reconstruction-based anomaly scoring.
+- **Isolation Forest:** tree-based isolation of unusual observations.
+- **Feedforward Autoencoder:** reconstruction-error-based anomaly scoring.
 
-### 1. Signal Processing and Feature Engineering
+The Autoencoder architecture used in the experiment is:
 
-Frequency-domain features are extracted from each accelerometer signal using Welch's Power Spectral Density (PSD) estimation.
+```text
+216 → 32 → 8 → 32 → 216
+```
 
-The analysis uses a working sampling-frequency assumption of 100 Hz. This value should be verified against the original dataset metadata before interpreting frequencies as physically calibrated quantities.
+## Pipeline
 
-Eight features are extracted per sensor:
+```text
+Processed vibration time series
+             │
+             ▼
+    Dataset audit and inspection
+             │
+             ▼
+  Welch Power Spectral Density (PSD)
+             │
+             ▼
+     Feature extraction per sensor
+             │
+             ▼
+       216 features per sample
+             │
+             ▼
+  Log transform selected power features
+             │
+             ▼
+  StandardScaler (fit on training subset)
+             │
+             ▼
+    PCA / Isolation Forest / Autoencoder
+             │
+             ▼
+  Calibration thresholds and anomaly scores
+             │
+             ▼
+     Comparative analysis + dashboard
+```
+
+### Feature engineering
+
+Welch PSD is used to derive eight frequency-domain features for each accelerometer channel:
 
 1. Dominant frequency
 2. Spectral centroid
@@ -60,89 +80,59 @@ Eight features are extracted per sensor:
 7. Power in the 5–10 Hz band
 8. Power in the 10–20 Hz band
 
-With 27 sensors, this produces 216 features per sample.
+With 27 channels, this produces 216 features per sample. The 108 spectral-power features are log-transformed; the remaining features are retained without that transformation.
 
-### 2. Preprocessing
+**Sampling-frequency note:** 100 Hz is used as a working assumption in the current analysis. Verify it against the original dataset metadata before interpreting frequency values as physically calibrated quantities.
 
-- Log10 transformation is applied to the 108 spectral power features.
-- Non-power features are retained without this transformation.
-- StandardScaler is fitted using training data only.
-- The transformed features are used for model training and evaluation.
+## Reference data and evaluation design
 
-### 3. Reference Data and Evaluation Split
+Labels **0 and 7** are used as working reference labels for the experiments. Their physical healthy-condition status has not been independently established by this analysis.
 
-Labels 0 and 7 are used as working healthy-reference labels for the experiments. Their physical health status is not independently established by this analysis.
-
-For each reference label, the samples are divided into:
+For each reference label, the available samples are divided by their existing order:
 
 | Subset | Samples per label |
 |---|---:|
-| Training (first 30) | 30 |
-| Calibration (next 30) | 30 |
-| Testing (last 30) | 30 |
+| Training | First 30 |
+| Calibration | Next 30 |
+| Testing | Last 30 |
 
-This gives 60 training, 60 calibration and 60 test samples in total.
+This results in 60 training, 60 calibration and 60 reference-test samples in total.
 
-The split follows the available sample ordering. Consequently, temporal or block-related variation may be confounded with the split; the subsets should not be treated as independent experimental replications.
+The split follows the dataset's sample ordering. Temporal or block-related variation may therefore be confounded with the subsets; these subsets should not be treated as independent experimental replications.
 
-### 4. Anomaly Detection Models
+Thresholds are calibrated at the 95th percentile of anomaly scores on the reference calibration subset.
 
-| Model | Approach |
-|---|---|
-| PCA | Reconstruction-based anomaly scoring |
-| Isolation Forest | Tree-based isolation of unusual observations |
-| Autoencoder | Neural-network-based reconstruction error |
+## Experimental results
 
-The Autoencoder architecture is:
+### Model comparison
 
-`216 → 32 → 8 → 32 → 216`
-
-### 5. Threshold Calibration
-
-Anomaly thresholds are calibrated using the 95th percentile of scores from the reference calibration subset.
-
-The models are evaluated using:
-
-- False-positive rate on the reference test subset.
-- Detection behaviour on selected scenario blocks.
-- Scenario-wise anomaly counts.
-- Agreement and disagreement between models.
-
-## Experimental Results
-
-### Model Comparison
-
-| Model | Calibration FPR | Reference Test FPR | Label 4 Block Detection |
+| Model | Calibration FPR | Reference-test FPR | Label 4 block detections |
 |---|---:|---:|---:|
 | PCA (Log) | 5.00% | 21.67% | 10/10 |
 | Isolation Forest (Log) | 5.00% | 1.67% | 0/10 |
 | Autoencoder (Log) | 5.00% | 13.33% | 8/10 |
 
-### Key Observations
+### What the comparison suggests
 
-- PCA detected all 10 samples in the selected Label 4 block, but also produced the highest reference-test false-positive rate.
-- Isolation Forest had the lowest reference-test false-positive rate but did not detect the selected block.
-- The Autoencoder showed an intermediate result in this comparison.
-- Reference-test false-positive rates differed between labels 0 and 7, indicating reference heterogeneity or possible temporal/block variation.
-- No model can be declared universally best based on these experiments alone.
+- PCA flagged all 10 samples in the selected Label 4 block, but also had the highest reference-test false-positive rate.
+- Isolation Forest had the lowest reference-test false-positive rate in this experiment, but did not flag the selected block.
+- The Autoencoder showed an intermediate result.
+- Reference-test false-positive rates differed between labels 0 and 7, suggesting reference heterogeneity or possible temporal/block variation.
+- No model can be called universally best from this experiment alone.
 
-These metrics describe the behaviour of the experimental anomaly-detection pipeline. They are not physical damage-detection accuracy, precision, recall or validated structural-condition classifications.
+These values describe the behaviour of this experimental pipeline. They are **not** physical damage-detection accuracy, precision, recall, or validated structural-condition classifications.
 
-## Measurement-Setup-Related Spectral Analysis
+## Spectral observation
 
-A pronounced narrowband spectral concentration around 50 Hz was observed in the selected Label 4 block, across many accelerometer channels.
+A pronounced narrowband spectral concentration around **50 Hz** was observed in the selected Label 4 block across many accelerometer channels.
 
-This pattern is associated with unusual measurement behaviour and may influence anomaly scores.
+The current analysis identifies this as unusual measurement behaviour that may influence anomaly scores. It does **not** establish the physical cause. It should not be described as confirmed electrical interference, sensor failure, or structural damage without independent evidence.
 
-However, the available analysis does not establish its physical cause. It should not be interpreted as confirmed electrical interference, sensor failure, or structural damage.
+The mapping between scenario labels, measurement setups and physical acquisition conditions also requires independent verification.
 
-The mapping between scenario labels, measurement setups and physical acquisition conditions requires independent verification.
+## Interactive dashboard
 
-## Interactive Dashboard
-
-A Streamlit dashboard is included to explore the saved experimental results.
-
-It contains five sections:
+The Streamlit dashboard contains five sections:
 
 1. Overview
 2. Model Comparison
@@ -150,50 +140,53 @@ It contains five sections:
 4. Sample Explorer
 5. Validation & Limitations
 
-The dashboard visualizes saved results; it is not a live structural-health-monitoring or real-time prediction system.
+It visualizes saved experimental results. It is not a live structural-health-monitoring system or a real-time prediction service.
 
-## Run Locally
+## Run locally
 
-1. Clone or download the repository
+### 1. Clone the repository
+
 ```bash
 git clone https://github.com/himanshusingh99357249-spec/Z24-Bridge-Anomaly-Detection.git
 cd Z24-Bridge-Anomaly-Detection
 ```
-2. Download the dataset
 
-Download "inputs.npy" and "labels.npy" from the "Hugging Face dataset" (https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed) and place them in the project's "data/" directory.
+### 2. Install dependencies
 
-Ensure the notebook data paths point to this directory.
-
-3. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
-4. Launch the dashboard
 
-Run from the project root:
+### 3. Download the processed dataset
+
+Download `inputs.npy` and `labels.npy` from the [Z-24 processed dataset](https://huggingface.co/datasets/thanglexuan/Z24-dataset-processed) and place them in the repository's `data/` directory.
+
+The raw arrays are not bundled in this repository because of their size. Check the notebook data paths and adjust them to the local `data/` directory if needed.
+
+### 4. Launch the dashboard
+
+From the repository root:
+
 ```bash
 python -m streamlit run Z24_final_Artifacts/app.py
 ```
-Open the local URL displayed in the terminal.
 
-## Repository Structure
+Open the local URL printed by Streamlit.
+
+## Repository structure
+
 ```text
 Z24-Bridge-Anomaly-Detection/
-│
 ├── README.md
 ├── requirements.txt
 ├── Z24_Dataset_Diagnostic_Summary.csv
-│
 ├── data/
 │   └── README.md
-│
 ├── notebooks/
 │   ├── 00_Initial_Data_Visualization.ipynb
 │   ├── 01_Dataset_audit.ipynb
 │   ├── 02_Feature_Engineering.ipynb
 │   └── 03_Model_Evaluation_and_Comparison.ipynb
-│
 └── Z24_final_Artifacts/
     ├── app.py
     ├── PCA_Log_Pipeline.pkl
@@ -207,29 +200,22 @@ Z24-Bridge-Anomaly-Detection/
     ├── Dataset_Audit/
     └── Feature_Engineering/
 ```
-Note: The raw dataset files are intentionally excluded from the repository because of their size. They must be downloaded separately.
 
-## Limitations
+## Limitations and next steps
 
-- The sampling frequency of 100 Hz is a working assumption requiring verification against original metadata.
-- Scenario and measurement-setup indexing have not been independently verified.
-- Labels 0 and 7 are working reference labels, not independently confirmed healthy-condition labels.
-- Environmental covariates are not explicitly incorporated into the supplied processed arrays.
-- The observed 50 Hz pattern has not been assigned a confirmed physical cause.
-- Consecutive anomalous samples within a block are not independent experimental replications.
-- Anomaly detection does not establish physical damage without independent validation.
-- Results depend on the selected features, reference data, preprocessing and threshold-calibration strategy.
+- Verify the sampling frequency and scenario/setup metadata against the original dataset documentation.
+- Validate reference labels using independently confirmed condition information.
+- Investigate environmental compensation if aligned environmental measurements are available.
+- Evaluate robustness across measurement blocks and acquisition setups.
+- Compare additional signal representations and anomaly-detection approaches.
+- Validate anomaly findings against independent structural-condition evidence before making engineering interpretations.
 
-## Future Work
+## Technology
 
-- Verify sampling frequency and scenario/setup metadata against the original dataset documentation.
-- Investigate environmental compensation using aligned environmental measurements, if available.
-- Evaluate additional signal representations and anomaly-detection methods.
-- Improve threshold robustness across measurement blocks and setups.
-- Validate anomaly findings against independently confirmed structural conditions.
+Python · NumPy · Pandas · SciPy · Scikit-learn · PyTorch · Matplotlib · Seaborn · Streamlit · Jupyter Notebook
 
-## Technologies Used
+## Project focus
 
-Python, NumPy, Pandas, SciPy, Scikit-learn, PyTorch, Matplotlib, Seaborn, Streamlit and Jupyter Notebook.
+Structural Health Monitoring · Vibration Signal Processing · Welch PSD · Frequency-Domain Feature Engineering · Unsupervised Learning · Anomaly Detection · Model Validation
 
-Project Focus: Structural Health Monitoring (SHM), vibration signal processing, frequency-domain feature engineering, unsupervised learning, anomaly detection and model validation.
+**Repository:** [Z-24 Bridge Anomaly Detection](https://github.com/himanshusingh99357249-spec/Z24-Bridge-Anomaly-Detection)
